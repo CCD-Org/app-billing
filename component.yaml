@@ -1,3 +1,3 @@
 name: app-billing
 team: team-b
-dependsOn: []
+dependsOn: [{"component": "app-orders", "minVersion": "0.1.0"}]

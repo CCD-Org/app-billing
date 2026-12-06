@@ -1,1 +1,1 @@
-{"operations": ["getInvoicePdf"]}
+{"operations": ["getInvoicePdf", "createProforma"]}

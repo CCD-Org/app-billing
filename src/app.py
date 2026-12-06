@@ -24,5 +24,18 @@ def get_invoice_pdf(order: dict) -> dict:
             "content": "\n".join(lines).encode("utf-8"), "gross": round(net + vat, 2)}
 
 
+PAYMENT_DAYS = 7
+
+
+def create_proforma(order: dict, issued: str = None) -> dict:
+    """Operacja createProforma (api.json) - CCD2-7. order = wynik app-orders getOrder (np. po reorder)."""
+    from datetime import date, timedelta
+    day = date.fromisoformat(issued) if issued else date.today()
+    net = round(order["total"], 2)
+    gross = round(net + round(net * VAT, 2), 2)
+    return {"number": "PF/" + order["id"].split("-")[-1], "order": order["id"], "gross": gross,
+            "issued": day.isoformat(), "dueDate": (day + timedelta(days=PAYMENT_DAYS)).isoformat()}
+
+
 if __name__ == "__main__":
     print(get_invoice_pdf({"id": "ORD-1", "customer": "C-1", "items": [], "total": 0.0}))

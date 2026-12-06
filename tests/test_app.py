@@ -19,5 +19,10 @@ class AppTest(unittest.TestCase):
         self.assertIn(b"Brutto 167.90", inv["content"])
 
 
+    def test_create_proforma(self):
+        pf = app.create_proforma({**ORDER, "id": "ORD-1003"}, issued="2027-03-01")
+        self.assertEqual((pf["number"], pf["gross"], pf["dueDate"]), ("PF/1003", 167.9, "2027-03-08"))
+
+
 if __name__ == "__main__":
     unittest.main()

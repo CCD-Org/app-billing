@@ -37,5 +37,15 @@ def create_proforma(order: dict, issued: str = None) -> dict:
             "issued": day.isoformat(), "dueDate": (day + timedelta(days=PAYMENT_DAYS)).isoformat()}
 
 
+def send_invoice_email(order: dict, email: str, notify, orders) -> dict:
+    """Operacja sendInvoiceEmail (api.json) - CCD2-8.
+    notify = klient app-api notify (zespol CCD, contracts/app-api.json, app-api >= 0.4.0);
+    orders = klient app-orders (mark_invoiced, contracts/app-orders.json)."""
+    inv = get_invoice_pdf(order)
+    sent = notify("email", email, f"Faktura {inv['number']} do zamowienia {order['id']}: {inv['gross']:.2f} PLN brutto")
+    orders.mark_invoiced(order["id"], inv["number"])
+    return {"invoice": inv["number"], "notification": sent["id"], "status": sent["status"]}
+
+
 if __name__ == "__main__":
     print(get_invoice_pdf({"id": "ORD-1", "customer": "C-1", "items": [], "total": 0.0}))

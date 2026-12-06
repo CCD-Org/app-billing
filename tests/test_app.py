@@ -24,5 +24,20 @@ class AppTest(unittest.TestCase):
         self.assertEqual((pf["number"], pf["gross"], pf["dueDate"]), ("PF/1003", 167.9, "2027-03-08"))
 
 
+    def test_send_invoice_email(self):
+        calls = []
+
+        class Orders:
+            def mark_invoiced(self, oid, number):
+                calls.append(("markInvoiced", oid, number))
+
+        def notify(channel, to, msg):
+            calls.append(("notify", channel, to))
+            return {"id": "N-1", "status": "queued"}
+        res = app.send_invoice_email(ORDER, "jan@example.com", notify, Orders())
+        self.assertEqual(res, {"invoice": "FV/1002", "notification": "N-1", "status": "queued"})
+        self.assertEqual(calls, [("notify", "email", "jan@example.com"), ("markInvoiced", "ORD-1002", "FV/1002")])
+
+
 if __name__ == "__main__":
     unittest.main()
